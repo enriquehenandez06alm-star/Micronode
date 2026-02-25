@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arquitectura — MicroNode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f3ef;
+            --accent: #00ff87;
+            --accent2: #0066ff;
+            --mid: #1a1a1a;
+            --border: rgba(245,243,239,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1.25rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(10,10,10,0.85);
+        }
+        .nav-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+        }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 0; list-style: none; }
+        .nav-links a {
+            display: block;
+            padding: 0.5rem 1.1rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: rgba(245,243,239,0.5);
+            transition: color 0.2s;
+        }
+
+        .nav-logo:hover {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 0 8px rgba(0,255,135,0.6));
+            box-decoration-break: clone;
+        }
+
+        .nav-links a:hover, .nav-links a.active { color: var(--white); }
+        .nav-links a.active { color: var(--accent); }
+
+        /* PAGE HERO */
+        .page-hero {
+            padding: 10rem 3rem 5rem;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .page-hero-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 60% 80% at 80% 30%, rgba(0,255,135,0.05) 0%, transparent 70%);
+        }
+        .page-hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+        .breadcrumb {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            color: rgba(245,243,239,0.3);
+            margin-bottom: 1.5rem;
+        }
+        .breadcrumb a { color: var(--accent); text-decoration: none; }
+        .page-num-tag {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.25em;
+            color: var(--accent);
+            border: 1px solid rgba(0,255,135,0.3);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2px;
+            margin-bottom: 1.5rem;
+        }
+        .page-title {
+            font-size: clamp(2.5rem,6vw,5.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 0.95;
+            margin-bottom: 1.5rem;
+        }
+        .page-intro {
+            font-size: 1.1rem;
+            color: rgba(245,243,239,0.55);
+            max-width: 580px;
+            line-height: 1.75;
+        }
+
+        /* CONTENT */
+        .content-wrap {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 5rem 3rem;
+        }
+
+        /* DIAGRAM */
+        .diagram {
+            margin: 4rem 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--mid);
+        }
+        .diagram-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: #ff5f56; }
+        .dot-y { background: #ffbd2e; }
+        .dot-g { background: #27c93f; }
+        .diagram-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            color: rgba(245,243,239,0.3);
+            margin-left: 0.5rem;
+        }
+        .diagram-body { padding: 3rem 2rem; }
+        .arch-layers {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .arch-layer {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            min-height: 80px;
+        }
+        .layer-label {
+            background: rgba(0,255,135,0.05);
+            border-right: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            text-align: center;
+        }
+        .layer-label span {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent);
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+        .layer-content {
+            background: #111;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: #1e1e1e;
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.9rem;
+            border-radius: 3px;
+            font-size: 0.82rem;
+            font-family: 'Space Mono', monospace;
+            white-space: nowrap;
+        }
+        .chip.hl { border-color: rgba(0,255,135,0.4); color: var(--accent); }
+        .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+        /* INFO GRID */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 3rem 0;
+        }
+        .info-block {
+            background: var(--mid);
+            padding: 2.5rem;
+        }
+        .info-block-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        .info-block h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.8rem;
+        }
+        .info-block p {
+            font-size: 0.9rem;
+            color: rgba(245,243,239,0.5);
+            line-height: 1.7;
+        }
+        .spec-list {
+            margin-top: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .spec-row:last-child { border-bottom: none; }
+        .spec-key { color: rgba(245,243,239,0.4); font-family: 'Space Mono', monospace; font-size: 0.75rem; }
+        .spec-val { color: var(--white); font-weight: 600; }
+
+        /* BODY TEXT */
+        .prose {
+            font-size: 1rem;
+            color: rgba(245,243,239,0.6);
+            line-height: 1.8;
+            max-width: 700px;
+        }
+        .prose + .prose { margin-top: 1.5rem; }
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 0.8rem;
+        }
+        .section-title-sm {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin-bottom: 1.2rem;
+        }
+
+        /* NEXT PAGE */
+        .next-page {
+            margin-top: 5rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .next-page-hint {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            color: rgba(245,243,239,0.3);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .next-page-link {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            transition: color 0.2s;
+        }
+        .next-page-link:hover { color: var(--accent); }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: rgba(245,243,239,0.3);
+            font-family: 'Space Mono', monospace;
+        }
+        footer .f-logo { color: var(--white); }
+        footer .f-logo span { color: var(--accent); }
+
+        @media(max-width:768px){
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .page-hero { padding: 7rem 1.5rem 3rem; }
+            .content-wrap { padding: 3rem 1.5rem; }
+            .info-grid { grid-template-columns: 1fr; }
+            .arch-layer { grid-template-columns: 60px 1fr; }
+            .layer-label span { font-size: 0.6rem; }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">Micro<span>Node</span></a>
+        <ul class="nav-links">
+            <li><a href="arquitectura.html" class="active">Arquitectura</a></li>
+            <li><a href="red.html">Red</a></li>
+            <li><a href="componentes.html">Componentes</a></li>
+            <li><a href="ventajas.html">Ventajas</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg"></div>
+        <div class="page-hero-inner">
+            <div class="breadcrumb"><a href="index.html">MicroNode</a> / Arquitectura</div>
+            <div class="page-num-tag">01 — El Cerebro</div>
+            <h1 class="page-title">Arquitectura<br>del Servidor</h1>
+            <p class="page-intro">Un MiniPC con Proxmox VE como hipervisor convierte hardware modesto en una plataforma de virtualización empresarial.</p>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+
+        <!-- DIAGRAM -->
+        <div class="diagram">
+            <div class="diagram-header">
+                <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+                <span class="diagram-title">proxmox-ve — stack de virtualización</span>
+            </div>
+            <div class="diagram-body">
+                <div class="arch-layers">
+                    <div class="arch-layer">
+                        <div class="layer-label"><span>Hardware</span></div>
+                        <div class="layer-content">
+                            <div class="chip hl"><span class="chip-dot"></span> MiniPC x86_64</div>
+                            <div class="chip">RAM 16–32 GB</div>
+                            <div class="chip">SSD NVMe 500GB+</div>
+                            <div class="chip">NIC 2.5 GbE</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="layer-label"><span>Hipervisor</span></div>
+                        <div class="layer-content">
+                            <div class="chip hl"><span class="chip-dot"></span> Proxmox VE 8.x</div>
+                            <div class="chip">KVM/QEMU</div>
+                            <div class="chip">LXC Containers</div>
+                            <div class="chip">Web UI :8006</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="layer-label"><span>Contenedores LXC</span></div>
+                        <div class="layer-content">
+                            <div class="chip hl"><span class="chip-dot"></span> Nginx Proxy</div>
+                            <div class="chip">AdGuard DNS</div>
+                            <div class="chip">MariaDB</div>
+                            <div class="chip">Nextcloud</div>
+                            <div class="chip">WireGuard</div>
+                        </div>
+                    </div>
+                    <div class="arch-layer">
+                        <div class="layer-label"><span>VMs (Opcional)</span></div>
+                        <div class="layer-content">
+                            <div class="chip">Odoo ERP</div>
+                            <div class="chip">Windows Server</div>
+                            <div class="chip">Dev/Test Envs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO GRID -->
+        <div class="info-grid">
+            <div class="info-block">
+                <div class="info-block-label">// Contenedores LXC</div>
+                <h3>Servicios Ligeros y Rápidos</h3>
+                <p>Los LXC comparten el kernel del host, arrancando en segundos y consumiendo una fracción de los recursos de una VM. Ideal para servicios de larga duración como bases de datos, proxies y DNS.</p>
+                <div class="spec-list">
+                    <div class="spec-row"><span class="spec-key">Overhead RAM</span><span class="spec-val">~5 MB/contenedor</span></div>
+                    <div class="spec-row"><span class="spec-key">Boot time</span><span class="spec-val">&lt; 2 segundos</span></div>
+                    <div class="spec-row"><span class="spec-key">Aislamiento</span><span class="spec-val">Namespaces Linux</span></div>
+                    <div class="spec-row"><span class="spec-key">Snapshot</span><span class="spec-val">Sí (ZFS/LVM)</span></div>
+                </div>
+            </div>
+            <div class="info-block">
+                <div class="info-block-label">// Máquinas Virtuales</div>
+                <h3>Sistemas Operativos Completos</h3>
+                <p>Cuando se necesita un kernel propio, drivers específicos o un sistema Windows, Proxmox crea VMs con KVM/QEMU que ofrecen aislamiento total y soporte para cualquier SO.</p>
+                <div class="spec-list">
+                    <div class="spec-row"><span class="spec-key">Hipervisor</span><span class="spec-val">KVM (Nivel 1)</span></div>
+                    <div class="spec-row"><span class="spec-key">CPU virtual</span><span class="spec-val">vCPU configurable</span></div>
+                    <div class="spec-row"><span class="spec-key">Red virtual</span><span class="spec-val">VirtIO / bridged</span></div>
+                    <div class="spec-row"><span class="spec-key">Live migration</span><span class="spec-val">Sí (cluster)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROXMOX DETAILS -->
+        <div style="margin-top: 3rem;">
+            <p class="section-label">// ¿Por qué Proxmox VE?</p>
+            <h2 class="section-title-sm">El hipervisor de referencia para infraestructura privada</h2>
+            <p class="prose">Proxmox VE es una solución open-source basada en Debian que integra en una única interfaz web la gestión de contenedores LXC y máquinas virtuales KVM. A diferencia de soluciones como VMware ESXi, es completamente gratuito sin licencias por host, y su comunidad activa garantiza actualizaciones y soporte continuo.</p>
+            <p class="prose">Desde la interfaz web accesible en el puerto 8006, se pueden crear, clonar, migrar y hacer snapshots de contenedores y VMs en segundos. El sistema de almacenamiento es flexible: ZFS para máxima integridad de datos con snapshots instantáneos, LVM-thin para eficiencia de espacio, o directorios simples para compatibilidad.</p>
+        </div>
+
+        <!-- NEXT PAGE NAV -->
+        <div class="next-page">
+            <div>
+                <div class="next-page-hint">→ Siguiente sección</div>
+                <a href="red.html" class="next-page-link">Estructura de Red →</a>
+            </div>
+            <a href="index.html" style="color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; font-size: 0.75rem; text-decoration: none;">↩ Volver al inicio</a>
+        </div>
+    </div>
+
+    <footer>
+        <span class="f-logo">Micro<span>Node</span></span>
+        <span>© 2024 MicroNode · Infraestructura Proxmox para PYMEs</span>
+    </footer>
+</body>
+</html>

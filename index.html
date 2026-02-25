@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MicroNode — Infraestructura Proxmox para PYMEs</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f3ef;
+            --accent: #00ff87;
+            --accent2: #0066ff;
+            --mid: #1a1a1a;
+            --border: rgba(245,243,239,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+
+        /* ── INTRO SCREEN ── */
+        .intro-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--black);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.9s ease, transform 0.9s ease;
+        }
+        .intro-screen.fade-out {
+            opacity: 0;
+            transform: scale(1.15);
+            pointer-events: none;
+        }
+        .intro-logo-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            animation: introEntry 1.2s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        .intro-logo-wrap .wordmark {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2.5rem,6vw,5rem);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            color: var(--white);
+        }
+        .intro-logo-wrap .wordmark span { color: var(--accent); }
+        .intro-tagline {
+            font-size: 0.85rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            color: rgba(245,243,239,0.4);
+        }
+        .intro-bar {
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            animation: barGrow 2s 0.4s cubic-bezier(0.22,1,0.36,1) both;
+        }
+        .intro-logo-img {
+            width: 160px;
+            height: auto;
+            animation: logoEntry 1.4s cubic-bezier(0.22,1,0.36,1) both, logoPulse 2.8s 1.4s ease-in-out infinite;
+            filter: drop-shadow(0 0 40px rgba(0,255,135,0.25)) drop-shadow(0 20px 60px rgba(0,0,0,0.6));
+        }
+        @keyframes logoEntry {
+            0%   { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+            60%  { transform: scale(1.08) rotate(2deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1);    filter: drop-shadow(0 0 40px rgba(0,255,135,0.25)); }
+            50%       { transform: scale(1.06); filter: drop-shadow(0 0 60px rgba(0,255,135,0.45)); }
+        }
+        @keyframes introEntry {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes barGrow {
+            from { width: 0; }
+            to   { width: 220px; }
+        }
+
+        /* ── MAIN CONTENT ── */
+        .main-content { opacity: 0; transition: opacity 1s ease; }
+        .main-content.visible { opacity: 1; }
+
+        /* ── NAV ── */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 1.25rem 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(10,10,10,0.8);
+        }
+        .nav-logo {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-logo:hover {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 0 8px rgba(0,255,135,0.6));
+            box-decoration-break: clone;
+        }
+
+
+        .nav-logo span { color: var(--accent); }
+        .nav-links {
+            display: flex;
+            gap: 0;
+            list-style: none;
+        }
+        .nav-links a {
+            display: block;
+            padding: 0.5rem 1.1rem;
+            font-size: 0.78rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: rgba(245,243,239,0.5);
+            transition: color 0.2s;
+            border-radius: 4px;
+        }
+        .nav-links a:hover { color: var(--white); }
+
+        /* ── HERO ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 8rem 3rem 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 70% 60% at 60% 40%, rgba(0,255,135,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 20% 80%, rgba(0,102,255,0.07) 0%, transparent 60%);
+        }
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(245,243,239,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245,243,239,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .hero-content {
+            position: relative;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        .hero-eyebrow {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        .hero-title {
+            font-size: clamp(3rem,7vw,7rem);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.04em;
+            margin-bottom: 2rem;
+        }
+        .hero-title em {
+            font-style: normal;
+            -webkit-text-stroke: 1px rgba(245,243,239,0.4);
+            color: transparent;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: rgba(245,243,239,0.55);
+            max-width: 520px;
+            line-height: 1.75;
+            margin-bottom: 3rem;
+        }
+        .hero-ctas {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            padding: 0.9rem 2rem;
+            background: var(--accent);
+            color: var(--black);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 3px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0,255,135,0.3);
+        }
+        .btn-ghost {
+            padding: 0.9rem 2rem;
+            border: 1px solid var(--border);
+            color: rgba(245,243,239,0.7);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-decoration: none;
+            border-radius: 3px;
+            transition: border-color 0.2s, color 0.2s;
+        }
+        .btn-ghost:hover { border-color: rgba(245,243,239,0.4); color: var(--white); }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            margin-top: 5rem;
+            padding-top: 3rem;
+            border-top: 1px solid var(--border);
+        }
+        .stat-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(245,243,239,0.4);
+            margin-top: 0.3rem;
+            letter-spacing: 0.05em;
+        }
+
+        /* ── SECTION SHARED ── */
+        section { padding: 6rem 3rem; }
+        .section-inner { max-width: 1200px; margin: 0 auto; }
+        .section-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        .section-title {
+            font-size: clamp(2rem,4vw,3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+        }
+        .section-lead {
+            font-size: 1.05rem;
+            color: rgba(245,243,239,0.5);
+            max-width: 560px;
+            line-height: 1.75;
+            margin-bottom: 3.5rem;
+        }
+
+        /* ── NAV PAGES CARDS ── */
+        .pages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .page-card {
+            background: var(--mid);
+            padding: 2.5rem 2rem;
+            text-decoration: none;
+            color: var(--white);
+            display: block;
+            transition: background 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+        .page-card::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--accent);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s;
+        }
+        .page-card:hover { background: #222; }
+        .page-card:hover::before { transform: scaleX(1); }
+        .page-num {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+        }
+        .page-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.02em;
+        }
+        .page-card p {
+            font-size: 0.88rem;
+            color: rgba(245,243,239,0.45);
+            line-height: 1.6;
+        }
+        .page-card .arrow {
+            display: inline-block;
+            margin-top: 1.5rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: rgba(245,243,239,0.3);
+            transition: color 0.2s, transform 0.2s;
+        }
+        .page-card:hover .arrow { color: var(--accent); transform: translateX(4px); }
+
+        /* ── FEATURES STRIP ── */
+        .features-strip {
+            background: var(--mid);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .features-list {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 0;
+        }
+        .feat-item {
+            padding: 3rem 2.5rem;
+            border-right: 1px solid var(--border);
+        }
+        .feat-item:last-child { border-right: none; }
+        .feat-icon {
+            font-size: 1.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .feat-item h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.6rem;
+            letter-spacing: -0.01em;
+        }
+        .feat-item p {
+            font-size: 0.85rem;
+            color: rgba(245,243,239,0.45);
+            line-height: 1.65;
+        }
+
+        /* ── CTA BAND ── */
+        .cta-band {
+            text-align: center;
+            padding: 7rem 3rem;
+        }
+        .cta-band h2 {
+            font-size: clamp(2.2rem,5vw,4.5rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+            margin-bottom: 1.5rem;
+        }
+        .cta-band h2 em {
+            font-style: normal;
+            color: var(--accent);
+        }
+        .cta-band p {
+            font-size: 1.05rem;
+            color: rgba(245,243,239,0.5);
+            max-width: 480px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.75;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: rgba(245,243,239,0.3);
+            font-family: 'Space Mono', monospace;
+        }
+        footer .f-logo { color: var(--white); letter-spacing: -0.02em; }
+        footer .f-logo span { color: var(--accent); }
+
+        @media(max-width:768px){
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .hero { padding: 7rem 1.5rem 4rem; }
+            section { padding: 4rem 1.5rem; }
+            .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+            .features-list { grid-template-columns: 1fr; }
+            .feat-item { border-right: none; border-bottom: 1px solid var(--border); }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- INTRO SCREEN -->
+<div class="intro-screen" id="introScreen">
+    <div class="intro-logo-wrap">
+        <img src="foto/M__1_-removebg-preview.png" alt="MicroNode Logo" class="intro-logo-img">
+        <div class="intro-bar"></div>
+        <div class="wordmark">Micro<span>Node</span></div>
+        <div class="intro-tagline">Infraestructura Proxmox para PYMEs</div>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main-content" id="mainContent">
+
+    <nav>
+        <a href="index.html" class="nav-logo">Micro<span>Node</span></a>
+        
+        <ul class="nav-links">
+            <li><a href="arquitectura.html">Arquitectura</a></li>
+            <li><a href="red.html">Red</a></li>
+            <li><a href="componentes.html">Componentes</a></li>
+            <li><a href="ventajas.html">Ventajas</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-grid"></div>
+        <div class="hero-content">
+            <p class="hero-eyebrow">// Proyecto MicroNode v1.0</p>
+            <h1 class="hero-title">
+                Tu nube<br>
+                privada.<br>
+                <em>En tu oficina.</em>
+            </h1>
+            <p class="hero-subtitle">
+                Infraestructura Proxmox de bajo consumo que ofrece a las PYMEs control total sobre sus datos, servicios y costes — sin cuotas mensuales.
+            </p>
+            <div class="hero-ctas">
+                <a href="arquitectura.html" class="btn-primary">Ver la arquitectura →</a>
+                <a href="ventajas.html" class="btn-ghost">Por qué MicroNode</a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat-item">
+                    <div class="stat-num">~350€</div>
+                    <div class="stat-label">Inversión inicial</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">10-25W</div>
+                    <div class="stat-label">Consumo eléctrico</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">100%</div>
+                    <div class="stat-label">Cumplimiento RGPD</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">0€/mes</div>
+                    <div class="stat-label">Cuotas de hosting</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EXPLORE PAGES -->
+    <section>
+        <div class="section-inner">
+            <p class="section-label">// Documentación del proyecto</p>
+            <h2 class="section-title">Explora cada<br>capa del sistema</h2>
+            <p class="section-lead">Desde el hardware hasta la red, cada componente está diseñado para maximizar la eficiencia y el control.</p>
+
+            <div class="pages-grid">
+                <a href="arquitectura.html" class="page-card">
+                    <div class="page-num">01 / Arquitectura</div>
+                    <h3>El Cerebro del Sistema</h3>
+                    <p>MiniPC + Proxmox VE. Contenedores LXC y máquinas virtuales para particionar el hardware de forma inteligente.</p>
+                    <span class="arrow">Explorar →</span>
+                </a>
+                <a href="red.html" class="page-card">
+                    <div class="page-num">02 / Red</div>
+                    <h3>Estructura de Red Segura</h3>
+                    <p>Nginx como proxy inverso, AdGuard para filtrado DNS y WireGuard VPN para acceso remoto sin exponer puertos.</p>
+                    <span class="arrow">Explorar →</span>
+                </a>
+                <a href="componentes.html" class="page-card">
+                    <div class="page-num">03 / Componentes</div>
+                    <h3>Servicios Clave</h3>
+                    <p>Nextcloud, Odoo, MariaDB y un sistema de backups automáticos. La pila completa para una empresa moderna.</p>
+                    <span class="arrow">Explorar →</span>
+                </a>
+                <a href="ventajas.html" class="page-card">
+                    <div class="page-num">04 / Ventajas</div>
+                    <h3>Por Qué Elegir MicroNode</h3>
+                    <p>Ahorro energético, soberanía de datos y bajo coste frente a soluciones cloud convencionales.</p>
+                    <span class="arrow">Explorar →</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES STRIP -->
+    <section class="features-strip">
+        <div class="section-inner">
+            <div class="features-list">
+                <div class="feat-item">
+                    <div class="feat-icon">⚡</div>
+                    <h4>Hipervisor Proxmox VE</h4>
+                    <p>Gestión de contenedores LXC y VMs desde una única interfaz web. Máxima eficiencia del hardware.</p>
+                </div>
+                <div class="feat-item">
+                    <div class="feat-icon">🔐</div>
+                    <h4>Datos en tu oficina</h4>
+                    <p>Cumplimiento nativo con el RGPD. Los datos nunca salen de tu infraestructura física.</p>
+                </div>
+                <div class="feat-item">
+                    <div class="feat-icon">📦</div>
+                    <h4>Stack completo pre-integrado</h4>
+                    <p>Nextcloud, ERP, base de datos y backups configurados y listos para producción desde el primer día.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-band">
+        <h2>Infraestructura profesional.<br><em>Sin las facturas mensuales.</em></h2>
+        <p>Una inversión única de ~350€ reemplaza servicios cloud por valor de cientos de euros al año.</p>
+        <a href="ventajas.html" class="btn-primary">Ver análisis de costes →</a>
+    </section>
+
+    <footer>
+        <span class="f-logo">Micro<span>Node</span></span>
+        <span>© 2024 MicroNode · Infraestructura Proxmox para PYMEs</span>
+    </footer>
+
+</div>
+
+<script>
+    window.addEventListener('load', function () {
+        setTimeout(function () {
+            const intro = document.getElementById('introScreen');
+            const main  = document.getElementById('mainContent');
+            intro.classList.add('fade-out');
+            setTimeout(function () {
+                main.classList.add('visible');
+                setTimeout(function () { intro.style.display = 'none'; }, 900);
+            }, 450);
+        }, 3000);
+    });
+</script>
+</body>
+</html>

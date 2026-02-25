@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventajas — MicroNode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f3ef;
+            --accent: #00ff87;
+            --accent2: #0066ff;
+            --mid: #1a1a1a;
+            --border: rgba(245,243,239,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Syne', sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 1.25rem 3rem; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); background: rgba(10,10,10,0.85);
+        }
+        .nav-logo { font-family: 'Space Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--white); text-decoration: none; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 0; list-style: none; }
+        .nav-links a { display: block; padding: 0.5rem 1.1rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: rgba(245,243,239,0.5); transition: color 0.2s; }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a.active { color: var(--accent); }
+
+        .nav-logo:hover {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 0 8px rgba(0,255,135,0.6));
+            box-decoration-break: clone;
+        }
+
+        .page-hero { padding: 10rem 3rem 5rem; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+        .page-hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 30% 60%, rgba(0,255,135,0.05) 0%, transparent 70%); }
+        .page-hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+        .breadcrumb { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; color: rgba(245,243,239,0.3); margin-bottom: 1.5rem; }
+        .breadcrumb a { color: var(--accent); text-decoration: none; }
+        .page-num-tag { display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.25em; color: var(--accent); border: 1px solid rgba(0,255,135,0.3); padding: 0.3rem 0.8rem; border-radius: 2px; margin-bottom: 1.5rem; }
+        .page-title { font-size: clamp(2.5rem,6vw,5.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: 1.5rem; }
+        .page-intro { font-size: 1.1rem; color: rgba(245,243,239,0.55); max-width: 580px; line-height: 1.75; }
+
+        .content-wrap { max-width: 1200px; margin: 0 auto; padding: 5rem 3rem; }
+
+        /* BIG NUMBERS */
+        .big-numbers {
+            display: grid;
+            grid-template-columns: repeat(4,1fr);
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 4rem;
+        }
+        .big-num-block { background: var(--mid); padding: 3rem 2rem; }
+        .big-num-block:first-child { background: rgba(0,255,135,0.06); }
+        .big-val {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(2rem,4vw,3.2rem);
+            font-weight: 700;
+            color: var(--accent);
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        .big-label { font-size: 0.85rem; color: rgba(245,243,239,0.5); line-height: 1.4; }
+
+        /* COMPARISON TABLE */
+        .comp-table {
+            background: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 3rem 0;
+        }
+        .table-header {
+            display: grid;
+            grid-template-columns: 1fr 180px 180px;
+            background: #111;
+            border-bottom: 1px solid var(--border);
+        }
+        .th {
+            padding: 1.2rem 1.5rem;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+        .th:not(:first-child) { border-left: 1px solid var(--border); text-align: center; }
+        .th.hl { color: var(--accent); }
+        .table-row {
+            display: grid;
+            grid-template-columns: 1fr 180px 180px;
+            border-bottom: 1px solid var(--border);
+        }
+        .table-row:last-child { border-bottom: none; }
+        .td {
+            padding: 1.1rem 1.5rem;
+            font-size: 0.88rem;
+            display: flex;
+            align-items: center;
+        }
+        .td:not(:first-child) { border-left: 1px solid var(--border); justify-content: center; text-align: center; }
+        .td-label { color: rgba(245,243,239,0.7); }
+        .td-yes { color: var(--accent); font-family: 'Space Mono', monospace; }
+        .td-no { color: rgba(245,243,239,0.25); font-family: 'Space Mono', monospace; }
+        .td-val { font-family: 'Space Mono', monospace; font-size: 0.82rem; }
+        .td-val.hl { color: var(--accent); }
+
+        /* 3 PILLAR CARDS */
+        .pillars {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 3rem 0;
+        }
+        .pillar {
+            background: var(--mid);
+            padding: 2.5rem 2rem;
+        }
+        .pillar-icon { font-size: 2rem; margin-bottom: 1rem; }
+        .pillar-label { font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 0.2em; color: var(--accent); margin-bottom: 0.8rem; }
+        .pillar h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.8rem; }
+        .pillar p { font-size: 0.88rem; color: rgba(245,243,239,0.5); line-height: 1.65; }
+
+        /* COST TABLE */
+        .cost-section {
+            background: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+        .cost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2rem; }
+        .cost-col-title { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(245,243,239,0.4); margin-bottom: 1.2rem; }
+        .cost-item { display: flex; justify-content: space-between; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+        .cost-item:last-child { border-bottom: none; }
+        .cost-name { font-size: 0.88rem; color: rgba(245,243,239,0.6); }
+        .cost-price { font-family: 'Space Mono', monospace; font-size: 0.88rem; color: var(--white); }
+        .cost-price.red { color: #ff6b6b; }
+        .cost-price.green { color: var(--accent); }
+        .cost-total { display: flex; justify-content: space-between; padding: 1rem 0 0; margin-top: 0.5rem; }
+        .cost-total-label { font-weight: 700; font-size: 0.95rem; }
+        .cost-total-val { font-family: 'Space Mono', monospace; font-size: 1.1rem; font-weight: 700; }
+
+        .section-label { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+        .section-title-sm { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
+
+        /* DAFO GRID */
+        .dafo-grid {
+            display: grid;
+            grid-template-columns: repeat(2,1fr);
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+        .dafo-card {
+            background: var(--mid);
+            padding: 2.5rem 2rem;
+            position: relative;
+        }
+        .dafo-card.fortalezas { background: rgba(0,255,135,0.04); }
+        .dafo-card.oportunidades { background: rgba(0,102,255,0.04); }
+        .dafo-card.debilidades { background: rgba(255,193,7,0.03); }
+        .dafo-card.amenazas { background: rgba(255,107,107,0.03); }
+        
+        .dafo-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.8rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .dafo-icon { font-size: 1.8rem; flex-shrink: 0; }
+        .dafo-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+        .dafo-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: rgba(245,243,239,0.4);
+            font-weight: 400;
+        }
+        .dafo-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .dafo-list li {
+            font-size: 0.88rem;
+            color: rgba(245,243,239,0.6);
+            line-height: 1.6;
+            padding-left: 1.2rem;
+            position: relative;
+        }
+        .dafo-list li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-size: 0.9rem;
+        }
+        .dafo-card.debilidades .dafo-list li::before { color: #ffc107; }
+        .dafo-card.amenazas .dafo-list li::before { color: #ff6b6b; }
+        .dafo-card.oportunidades .dafo-list li::before { color: #0066ff; }
+        .dafo-list li strong {
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        /* FINAL CTA */
+        .final-cta {
+            text-align: center;
+            padding: 5rem 2rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--mid);
+            margin-top: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .final-cta-bg {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(0,255,135,0.04) 0%, transparent 70%);
+        }
+        .final-cta-inner { position: relative; }
+        .final-cta h2 { font-size: clamp(2rem,4vw,3.2rem); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 1rem; line-height: 1.1; }
+        .final-cta h2 em { font-style: normal; color: var(--accent); }
+        .final-cta p { font-size: 1rem; color: rgba(245,243,239,0.5); max-width: 460px; margin: 0 auto 2.5rem; line-height: 1.75; }
+        .btn-primary { display: inline-block; padding: 0.9rem 2rem; background: var(--accent); color: var(--black); font-family: 'Space Mono', monospace; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; border-radius: 3px; transition: transform 0.2s, box-shadow 0.2s; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,255,135,0.3); }
+
+        footer { border-top: 1px solid var(--border); padding: 3rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; }
+        footer .f-logo { color: var(--white); }
+        footer .f-logo span { color: var(--accent); }
+
+        @media(max-width:768px){
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .page-hero { padding: 7rem 1.5rem 3rem; }
+            .content-wrap { padding: 3rem 1.5rem; }
+            .big-numbers { grid-template-columns: 1fr 1fr; }
+            .pillars { grid-template-columns: 1fr; }
+            .table-header, .table-row { grid-template-columns: 1fr 120px 120px; }
+            .cost-grid { grid-template-columns: 1fr; gap: 2rem; }
+            .dafo-grid { grid-template-columns: 1fr; }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">Micro<span>Node</span></a>
+        <ul class="nav-links">
+            <li><a href="arquitectura.html">Arquitectura</a></li>
+            <li><a href="red.html">Red</a></li>
+            <li><a href="componentes.html">Componentes</a></li>
+            <li><a href="ventajas.html" class="active">Ventajas</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg"></div>
+        <div class="page-hero-inner">
+            <div class="breadcrumb"><a href="index.html">MicroNode</a> / Ventajas</div>
+            <div class="page-num-tag">04 — El Por Qué</div>
+            <h1 class="page-title">Ventajas para<br>la Empresa</h1>
+            <p class="page-intro">Ahorro energético, soberanía de datos y coste inicial único. Tres argumentos que hacen de MicroNode la decisión racional para cualquier PYME.</p>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+
+        <!-- BIG NUMBERS -->
+        <div class="big-numbers">
+            <div class="big-num-block">
+                <div class="big-val">~350€</div>
+                <div class="big-label">Inversión inicial única. Sin cuotas mensuales.</div>
+            </div>
+            <div class="big-num-block">
+                <div class="big-val">10–25W</div>
+                <div class="big-label">Consumo frente a los 200W de un servidor clásico.</div>
+            </div>
+            <div class="big-num-block">
+                <div class="big-val">100%</div>
+                <div class="big-label">Cumplimiento RGPD. Los datos nunca salen de la oficina.</div>
+            </div>
+            <div class="big-num-block">
+                <div class="big-val">&lt; 2€/mes</div>
+                <div class="big-label">Coste eléctrico estimado a 0,15€/kWh.</div>
+            </div>
+        </div>
+
+        <!-- COMPARISON TABLE -->
+        <p class="section-label">// Comparativa</p>
+        <h2 class="section-title-sm">MicroNode vs. Servicios Cloud</h2>
+        <div class="comp-table">
+            <div class="table-header">
+                <div class="th">Característica</div>
+                <div class="th hl">MicroNode</div>
+                <div class="th">Cloud Externo</div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Coste mensual</div>
+                <div class="td"><span class="td-val hl">0 €/mes</span></div>
+                <div class="td"><span class="td-val">80–300 €/mes</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Inversión inicial</div>
+                <div class="td"><span class="td-val hl">~350 €</span></div>
+                <div class="td"><span class="td-val">0 €</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Datos en tu poder</div>
+                <div class="td"><span class="td-yes">✓ Sí</span></div>
+                <div class="td"><span class="td-no">✗ No</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Cumplimiento RGPD nativo</div>
+                <div class="td"><span class="td-yes">✓ Sí</span></div>
+                <div class="td"><span class="td-no">Depende</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Consumo energético</div>
+                <div class="td"><span class="td-val hl">10–25 W</span></div>
+                <div class="td"><span class="td-val">Compartido*</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Personalización total</div>
+                <div class="td"><span class="td-yes">✓ Sí</span></div>
+                <div class="td"><span class="td-no">✗ Limitada</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Funciona sin internet</div>
+                <div class="td"><span class="td-yes">✓ Sí</span></div>
+                <div class="td"><span class="td-no">✗ No</span></div>
+            </div>
+            <div class="table-row">
+                <div class="td td-label">Mantenimiento</div>
+                <div class="td"><span class="td-val hl">MicroNode</span></div>
+                <div class="td"><span class="td-val">Proveedor</span></div>
+            </div>
+        </div>
+
+        <!-- 3 PILLARS -->
+        <div class="pillars">
+            <div class="pillar">
+                <div class="pillar-icon">⚡</div>
+                <div class="pillar-label">// Eficiencia energética</div>
+                <h3>Ahorro Eléctrico Real</h3>
+                <p>Un MiniPC como el Intel NUC o un Beelink Mini consume entre 10 y 25W bajo carga normal. Un servidor torre clásico consume 200W o más. En un año de funcionamiento continuo, el ahorro supera los 200 kWh — unos 30€ anuales en electricidad.</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">🔐</div>
+                <div class="pillar-label">// Soberanía de datos</div>
+                <h3>Tus Datos en tu Oficina</h3>
+                <p>Ningún dato de la empresa sale de las instalaciones. Cumplimiento nativo con el RGPD sin configuraciones complejas. En caso de desconexión a internet, todos los servicios internos siguen funcionando con normalidad.</p>
+            </div>
+            <div class="pillar">
+                <div class="pillar-icon">💶</div>
+                <div class="pillar-label">// Modelo de costes</div>
+                <h3>Inversión Única, Cero Cuotas</h3>
+                <p>La inversión inicial de ~350€ se amortiza en pocos meses frente a servicios SaaS equivalentes. No hay facturas mensuales de hosting, almacenamiento o software. El único coste recurrente es el mantenimiento técnico.</p>
+            </div>
+        </div>
+
+        <!-- COST BREAKDOWN -->
+        <div class="cost-section">
+            <p class="section-label">// Análisis de costes año 1</p>
+            <h2 class="section-title-sm">Comparativa económica detallada</h2>
+            <div class="cost-grid">
+                <div>
+                    <div class="cost-col-title">MicroNode — Coste Total Año 1</div>
+                    <div class="cost-item"><span class="cost-name">Hardware (MiniPC + SSD)</span><span class="cost-price green">~320 €</span></div>
+                    <div class="cost-item"><span class="cost-name">Instalación y configuración</span><span class="cost-price green">~80 €</span></div>
+                    <div class="cost-item"><span class="cost-name">Electricidad (25W × 8760h)</span><span class="cost-price green">~30 €</span></div>
+                    <div class="cost-item"><span class="cost-name">Software (Proxmox, Nextcloud, Odoo)</span><span class="cost-price green">0 € (OSS)</span></div>
+                    <div class="cost-item"><span class="cost-name">Mantenimiento anual</span><span class="cost-price green">~150 €</span></div>
+                    <div class="cost-total">
+                        <span class="cost-total-label">Total año 1</span>
+                        <span class="cost-total-val" style="color:var(--accent)">~580 €</span>
+                    </div>
+                </div>
+                <div>
+                    <div class="cost-col-title">Cloud Externo — Coste Total Año 1</div>
+                    <div class="cost-item"><span class="cost-name">Google Workspace (5 usuarios)</span><span class="cost-price red">~600 €/año</span></div>
+                    <div class="cost-item"><span class="cost-name">Hosting web (VPS básico)</span><span class="cost-price red">~120 €/año</span></div>
+                    <div class="cost-item"><span class="cost-name">ERP SaaS (Odoo Online)</span><span class="cost-price red">~600 €/año</span></div>
+                    <div class="cost-item"><span class="cost-name">Backup externo</span><span class="cost-price red">~60 €/año</span></div>
+                    <div class="cost-item"><span class="cost-name">Hardware (0)</span><span class="cost-price red">0 €</span></div>
+                    <div class="cost-total">
+                        <span class="cost-total-label">Total año 1</span>
+                        <span class="cost-total-val" style="color:#ff6b6b">~1.380 €</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DAFO ANALYSIS -->
+        <div style="margin-top: 4rem;">
+            <p class="section-label">// Análisis estratégico</p>
+            <h2 class="section-title-sm">Matriz DAFO</h2>
+            <div class="dafo-grid">
+                <div class="dafo-card fortalezas">
+                    <div class="dafo-header">
+                        <span class="dafo-icon">💪</span>
+                        <h3 class="dafo-title">Fortalezas<span class="dafo-subtitle">Interno</span></h3>
+                    </div>
+                    <ul class="dafo-list">
+                        <li><strong>Eficiencia energética extrema:</strong> Consumo de 15W frente a los 300W de un servidor tradicional</li>
+                        <li><strong>Coste competitivo:</strong> Eliminación de cuotas mensuales de servicios cloud (AWS, Azure, Google)</li>
+                        <li><strong>Soberanía de datos total:</strong> El cliente tiene la propiedad física de su información (RRHH, nóminas, etc.)</li>
+                        <li><strong>Modularidad:</strong> Gracias a Proxmox, el sistema puede crecer sin cambiar el hardware básico</li>
+                    </ul>
+                </div>
+
+                <div class="dafo-card debilidades">
+                    <div class="dafo-header">
+                        <span class="dafo-icon">⚠️</span>
+                        <h3 class="dafo-title">Debilidades<span class="dafo-subtitle">Interno</span></h3>
+                    </div>
+                    <ul class="dafo-list">
+                        <li><strong>Recursos financieros limitados:</strong> Al ser un proyecto en fase de pre-incubación, el capital inicial es reducido</li>
+                        <li><strong>Marca desconocida:</strong> Necesidad de un esfuerzo inicial en marketing para generar confianza</li>
+                        <li><strong>Dependencia de hardware externo:</strong> Sujeto a la disponibilidad de stock de MiniPCs en el mercado</li>
+                        <li><strong>Equipo unipersonal:</strong> En las fases iniciales, la capacidad de despliegue simultáneo es limitada</li>
+                    </ul>
+                </div>
+
+                <div class="dafo-card oportunidades">
+                    <div class="dafo-header">
+                        <span class="dafo-icon">🚀</span>
+                        <h3 class="dafo-title">Oportunidades<span class="dafo-subtitle">Externo</span></h3>
+                    </div>
+                    <ul class="dafo-list">
+                        <li><strong>Digitalización Rural:</strong> Gran cantidad de PYMEs en Extremadura que necesitan digitalizarse de forma sencilla</li>
+                        <li><strong>Ayudas a la Digitalización:</strong> Existencia de bonos digitales y subvenciones de la Junta de Extremadura</li>
+                        <li><strong>Normativa de Privacidad (RGPD):</strong> Endurecimiento de las leyes de privacidad que favorece el almacenamiento local</li>
+                        <li><strong>Teletrabajo:</strong> Necesidad de acceder a la red de la oficina de forma segura mediante VPN</li>
+                    </ul>
+                </div>
+
+                <div class="dafo-card amenazas">
+                    <div class="dafo-header">
+                        <span class="dafo-icon">⚡</span>
+                        <h3 class="dafo-title">Amenazas<span class="dafo-subtitle">Externo</span></h3>
+                    </div>
+                    <ul class="dafo-list">
+                        <li><strong>Gigantes del Cloud:</strong> La agresividad comercial de grandes corporaciones que ofrecen servicios gratuitos temporales</li>
+                        <li><strong>Obsolescencia tecnológica:</strong> Rápida evolución del hardware que obliga a una actualización constante</li>
+                        <li><strong>Ciberseguridad:</strong> Incremento de ataques de ransomware a pequeñas empresas</li>
+                        <li><strong>Crisis de suministros:</strong> Inestabilidad en el precio de componentes electrónicos</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- FINAL CTA -->
+        <div class="final-cta">
+            <div class="final-cta-bg"></div>
+            <div class="final-cta-inner">
+                <h2>Ahorra <em>800€</em> el primer año.<br>Más cada año siguiente.</h2>
+                <p>Desde el año 2 en adelante, el coste de MicroNode baja a ~180€ anuales (electricidad + mantenimiento), frente a los 1.380€ del cloud.</p>
+                <a href="index.html" class="btn-primary">Ver el proyecto completo →</a>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        <span class="f-logo">Micro<span>Node</span></span>
+        <span>© 2024 MicroNode · Infraestructura Proxmox para PYMEs</span>
+    </footer>
+</body>
+</html>
