@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Componentes — MicroNode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f3ef;
+            --accent: #00ff87;
+            --accent2: #0066ff;
+            --mid: #1a1a1a;
+            --border: rgba(245,243,239,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Syne', sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; }
+
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 1.25rem 3rem; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); background: rgba(10,10,10,0.85);
+        }
+        .nav-logo { font-family: 'Space Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--white); text-decoration: none; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 0; list-style: none; }
+        .nav-links a { display: block; padding: 0.5rem 1.1rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: rgba(245,243,239,0.5); transition: color 0.2s; }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a.active { color: var(--accent); }
+
+        .nav-logo:hover {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 0 8px rgba(0,255,135,0.6));
+            box-decoration-break: clone;
+        }
+
+        .page-hero { padding: 10rem 3rem 5rem; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+        .page-hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 20%, rgba(0,255,135,0.04) 0%, transparent 70%), radial-gradient(ellipse 40% 60% at 90% 70%, rgba(0,102,255,0.05) 0%, transparent 60%); }
+        .page-hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+        .breadcrumb { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; color: rgba(245,243,239,0.3); margin-bottom: 1.5rem; }
+        .breadcrumb a { color: var(--accent); text-decoration: none; }
+        .page-num-tag { display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.25em; color: var(--accent); border: 1px solid rgba(0,255,135,0.3); padding: 0.3rem 0.8rem; border-radius: 2px; margin-bottom: 1.5rem; }
+        .page-title { font-size: clamp(2.5rem,6vw,5.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: 1.5rem; }
+        .page-intro { font-size: 1.1rem; color: rgba(245,243,239,0.55); max-width: 580px; line-height: 1.75; }
+
+        .content-wrap { max-width: 1200px; margin: 0 auto; padding: 5rem 3rem; }
+
+        /* BIG COMPONENT CARDS */
+        .comp-stack { display: flex; flex-direction: column; gap: 1.5px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 3rem 0; }
+        .comp-row {
+            background: var(--mid);
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            min-height: 160px;
+        }
+        .comp-left {
+            background: #111;
+            border-right: 1px solid var(--border);
+            padding: 2.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .comp-icon { font-size: 2.2rem; margin-bottom: 0.8rem; }
+        .comp-name { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.3rem; }
+        .comp-type {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            text-transform: uppercase;
+        }
+        .comp-right { padding: 2.5rem 2.5rem; display: flex; flex-direction: column; justify-content: center; gap: 1rem; }
+        .comp-desc { font-size: 0.95rem; color: rgba(245,243,239,0.55); line-height: 1.7; max-width: 600px; }
+        .comp-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.1em;
+            padding: 0.25rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            color: rgba(245,243,239,0.5);
+        }
+        .tag.hl { border-color: rgba(0,255,135,0.35); color: var(--accent); }
+
+        /* BACKUP SECTION */
+        .backup-section {
+            background: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 3rem;
+            margin: 3rem 0;
+        }
+        .backup-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 2rem; margin-bottom: 2.5rem; }
+        .backup-top-badge {
+            flex-shrink: 0;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            border: 1px solid rgba(0,255,135,0.3);
+            padding: 0.4rem 0.9rem;
+            border-radius: 2px;
+            letter-spacing: 0.15em;
+        }
+        .backup-title { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+        .backup-desc { font-size: 0.9rem; color: rgba(245,243,239,0.5); line-height: 1.7; max-width: 580px; }
+        .backup-steps { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+        .backup-step { background: #111; padding: 1.5rem 1.2rem; }
+        .step-num { font-family: 'Space Mono', monospace; font-size: 0.65rem; color: var(--accent); letter-spacing: 0.2em; margin-bottom: 0.6rem; }
+        .step-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+        .step-desc { font-size: 0.8rem; color: rgba(245,243,239,0.4); line-height: 1.5; }
+
+        .prose { font-size: 1rem; color: rgba(245,243,239,0.6); line-height: 1.8; max-width: 700px; }
+        .prose + .prose { margin-top: 1.5rem; }
+        .section-label { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+        .section-title-sm { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
+
+        .next-page { margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .next-page-hint { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: rgba(245,243,239,0.3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .next-page-link { font-size: 1.5rem; font-weight: 700; color: var(--white); text-decoration: none; letter-spacing: -0.02em; transition: color 0.2s; }
+        .next-page-link:hover { color: var(--accent); }
+
+        footer { border-top: 1px solid var(--border); padding: 3rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; }
+        footer .f-logo { color: var(--white); }
+        footer .f-logo span { color: var(--accent); }
+
+        @media(max-width:768px){
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .page-hero { padding: 7rem 1.5rem 3rem; }
+            .content-wrap { padding: 3rem 1.5rem; }
+            .comp-row { grid-template-columns: 1fr; }
+            .comp-left { border-right: none; border-bottom: 1px solid var(--border); }
+            .backup-steps { grid-template-columns: 1fr 1fr; }
+            .backup-top { flex-direction: column; }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">Micro<span>Node</span></a>
+        <ul class="nav-links">
+            <li><a href="arquitectura.html">Arquitectura</a></li>
+            <li><a href="red.html">Red</a></li>
+            <li><a href="componentes.html" class="active">Componentes</a></li>
+            <li><a href="ventajas.html">Ventajas</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg"></div>
+        <div class="page-hero-inner">
+            <div class="breadcrumb"><a href="index.html">MicroNode</a> / Componentes</div>
+            <div class="page-num-tag">03 — La Pila</div>
+            <h1 class="page-title">Componentes<br>del Sistema</h1>
+            <p class="page-intro">Nextcloud, Odoo, MariaDB y un sistema de backups automático. Todo lo que necesita una PYME moderna, integrado en un único servidor.</p>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+
+        <div class="comp-stack">
+            <!-- NEXTCLOUD -->
+            <div class="comp-row">
+                <div class="comp-left">
+                    <div class="comp-icon">☁️</div>
+                    <div class="comp-name">Nextcloud</div>
+                    <div class="comp-type">Nube Privada</div>
+                </div>
+                <div class="comp-right">
+                    <p class="comp-desc">Sustituye a Google Drive y Dropbox con control total. Sincronización de archivos en todos los dispositivos, calendario compartido, contactos y videoconferencia integrada. Los datos nunca salen de la oficina.</p>
+                    <div class="comp-tags">
+                        <span class="tag hl">Google Drive alternativo</span>
+                        <span class="tag">Sync multiplataforma</span>
+                        <span class="tag">Calendario · Contactos</span>
+                        <span class="tag">Videoconferencia</span>
+                        <span class="tag">RGPD compliant</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ODOO -->
+            <div class="comp-row">
+                <div class="comp-left">
+                    <div class="comp-icon">📊</div>
+                    <div class="comp-name">Odoo ERP</div>
+                    <div class="comp-type">Gestión Empresarial</div>
+                </div>
+                <div class="comp-right">
+                    <p class="comp-desc">ERP open-source que cubre facturación, inventario, CRM, contabilidad y RRHH. Alojado localmente elimina cuotas mensuales de SaaS y mantiene los datos confidenciales de la empresa en la red interna.</p>
+                    <div class="comp-tags">
+                        <span class="tag hl">Facturación & contabilidad</span>
+                        <span class="tag">CRM & ventas</span>
+                        <span class="tag">Inventario</span>
+                        <span class="tag">RRHH</span>
+                        <span class="tag">Sin cuotas SaaS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MARIADB -->
+            <div class="comp-row">
+                <div class="comp-left">
+                    <div class="comp-icon">🗄️</div>
+                    <div class="comp-name">MariaDB</div>
+                    <div class="comp-type">Base de Datos</div>
+                </div>
+                <div class="comp-right">
+                    <p class="comp-desc">Motor de base de datos relacional usado por Nextcloud, Odoo y cualquier aplicación web personalizada. Contenedor LXC dedicado con acceso únicamente desde la red interna de Proxmox, nunca expuesto a internet.</p>
+                    <div class="comp-tags">
+                        <span class="tag hl">MySQL compatible</span>
+                        <span class="tag">Red interna sólo</span>
+                        <span class="tag">Backups automáticos</span>
+                        <span class="tag">Multi-db</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BACKUP SECTION -->
+        <div class="backup-section">
+            <div class="backup-top">
+                <div class="backup-top-text">
+                    <p class="section-label" style="margin-bottom:0.5rem">// Resiliencia de datos</p>
+                    <h2 class="backup-title">Sistema de Backups Automáticos</h2>
+                    <p class="backup-desc">Las copias de seguridad se ejecutan de forma programada y se envían a un almacenamiento externo, garantizando la recuperación ante cualquier fallo de hardware.</p>
+                </div>
+                <div class="backup-top-badge">RPO &lt; 24h</div>
+            </div>
+            <div class="backup-steps">
+                <div class="backup-step">
+                    <div class="step-num">01</div>
+                    <div class="step-title">Snapshot Proxmox</div>
+                    <div class="step-desc">Snapshot nocturno de cada contenedor y VM directamente desde el hipervisor.</div>
+                </div>
+                <div class="backup-step">
+                    <div class="step-num">02</div>
+                    <div class="step-title">Backup de BD</div>
+                    <div class="step-desc">Volcado de MariaDB con mysqldump programado vía cron, comprimido y cifrado.</div>
+                </div>
+                <div class="backup-step">
+                    <div class="step-num">03</div>
+                    <div class="step-title">Sincronización</div>
+                    <div class="step-desc">Envío incremental a NAS externo, disco USB o almacenamiento S3 compatible.</div>
+                </div>
+                <div class="backup-step">
+                    <div class="step-num">04</div>
+                    <div class="step-title">Verificación</div>
+                    <div class="step-desc">Alertas automáticas si el backup no se completa. Restauración probada periódicamente.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXTRA -->
+        <div style="margin-top: 2rem;">
+            <p class="section-label">// Web corporativa</p>
+            <h2 class="section-title-sm">Hosting de la Página Web del Cliente</h2>
+            <p class="prose">Además de los servicios internos, MicroNode puede alojar la página web pública de la empresa. Un contenedor LXC con Nginx sirve directamente los archivos estáticos o actúa de backend para una aplicación PHP/Node.js, con tiempos de respuesta mínimos al estar en la misma red local que el proxy inverso.</p>
+        </div>
+
+        <div class="next-page">
+            <div>
+                <div class="next-page-hint">→ Siguiente sección</div>
+                <a href="ventajas.html" class="next-page-link">Ventajas para la Empresa →</a>
+            </div>
+            <a href="index.html" style="color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; font-size: 0.75rem; text-decoration: none;">↩ Volver al inicio</a>
+        </div>
+    </div>
+
+    <footer>
+        <span class="f-logo">Micro<span>Node</span></span>
+        <span>© 2024 MicroNode · Infraestructura Proxmox para PYMEs</span>
+    </footer>
+</body>
+</html>

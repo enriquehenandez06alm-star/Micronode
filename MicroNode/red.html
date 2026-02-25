@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red — MicroNode</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #f5f3ef;
+            --accent: #00ff87;
+            --accent2: #0066ff;
+            --mid: #1a1a1a;
+            --border: rgba(245,243,239,0.12);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Syne', sans-serif;
+            background: var(--black);
+            color: var(--white);
+            overflow-x: hidden;
+        }
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 1.25rem 3rem;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(10,10,10,0.85);
+        }
+        .nav-logo { font-family: 'Space Mono', monospace; font-size: 1.2rem; font-weight: 700; color: var(--white); text-decoration: none; }
+        .nav-logo span { color: var(--accent); }
+        .nav-links { display: flex; gap: 0; list-style: none; }
+        .nav-links a { display: block; padding: 0.5rem 1.1rem; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; color: rgba(245,243,239,0.5); transition: color 0.2s; }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a.active { color: var(--accent); }
+
+        .nav-logo:hover {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+            filter: drop-shadow(0 0 8px rgba(0,255,135,0.6));
+            box-decoration-break: clone;
+        }
+
+        .page-hero { padding: 10rem 3rem 5rem; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+        .page-hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 80% at 20% 50%, rgba(0,102,255,0.07) 0%, transparent 70%); }
+        .page-hero-inner { max-width: 1200px; margin: 0 auto; position: relative; }
+        .breadcrumb { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; color: rgba(245,243,239,0.3); margin-bottom: 1.5rem; }
+        .breadcrumb a { color: var(--accent); text-decoration: none; }
+        .page-num-tag { display: inline-block; font-family: 'Space Mono', monospace; font-size: 0.7rem; letter-spacing: 0.25em; color: var(--accent); border: 1px solid rgba(0,255,135,0.3); padding: 0.3rem 0.8rem; border-radius: 2px; margin-bottom: 1.5rem; }
+        .page-title { font-size: clamp(2.5rem,6vw,5.5rem); font-weight: 800; letter-spacing: -0.04em; line-height: 0.95; margin-bottom: 1.5rem; }
+        .page-intro { font-size: 1.1rem; color: rgba(245,243,239,0.55); max-width: 580px; line-height: 1.75; }
+
+        .content-wrap { max-width: 1200px; margin: 0 auto; padding: 5rem 3rem; }
+
+        /* FLOW DIAGRAM */
+        .flow-wrap {
+            background: var(--mid);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 3rem 0;
+        }
+        .flow-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-r { background: #ff5f56; }
+        .dot-y { background: #ffbd2e; }
+        .dot-g { background: #27c93f; }
+        .flow-title { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: rgba(245,243,239,0.3); margin-left: 0.5rem; }
+        .flow-body { padding: 3rem 2rem; }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+        }
+        .flow-node {
+            background: #111;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.2rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            min-width: 340px;
+            max-width: 520px;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+        .flow-node:hover { border-color: rgba(0,255,135,0.4); }
+        .flow-node.origin { border-color: rgba(245,243,239,0.25); background: #161616; }
+        .flow-icon { font-size: 1.5rem; flex-shrink: 0; }
+        .flow-node-name { font-family: 'Space Mono', monospace; font-size: 0.85rem; color: var(--white); margin-bottom: 0.2rem; }
+        .flow-node-desc { font-size: 0.8rem; color: rgba(245,243,239,0.4); }
+        .flow-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            padding: 0.3rem 0;
+        }
+        .arrow-line { width: 1px; height: 28px; background: var(--accent); opacity: 0.4; }
+        .arrow-head { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--accent); opacity: 0.4; }
+        .arrow-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            opacity: 0.7;
+            margin: -0.1rem 0;
+        }
+
+        /* 3 COLUMN CARDS */
+        .three-col {
+            display: grid;
+            grid-template-columns: repeat(3,1fr);
+            gap: 1.5px;
+            background: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 3rem 0;
+        }
+        .service-card {
+            background: var(--mid);
+            padding: 2.5rem 2rem;
+        }
+        .service-badge {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            border: 1px solid rgba(0,255,135,0.25);
+            padding: 0.2rem 0.6rem;
+            border-radius: 2px;
+            margin-bottom: 1.2rem;
+        }
+        .service-card h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+        .service-card p { font-size: 0.88rem; color: rgba(245,243,239,0.5); line-height: 1.65; }
+        .service-detail {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            color: rgba(245,243,239,0.3);
+            line-height: 1.8;
+        }
+        .service-detail strong { color: var(--accent); }
+
+        .prose { font-size: 1rem; color: rgba(245,243,239,0.6); line-height: 1.8; max-width: 700px; }
+        .prose + .prose { margin-top: 1.5rem; }
+        .section-label { font-family: 'Space Mono', monospace; font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.8rem; }
+        .section-title-sm { font-size: 1.8rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 1.2rem; }
+
+        .next-page { margin-top: 5rem; padding-top: 3rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .next-page-hint { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: rgba(245,243,239,0.3); letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 0.5rem; }
+        .next-page-link { font-size: 1.5rem; font-weight: 700; color: var(--white); text-decoration: none; letter-spacing: -0.02em; transition: color 0.2s; }
+        .next-page-link:hover { color: var(--accent); }
+
+        footer { border-top: 1px solid var(--border); padding: 3rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.8rem; color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; }
+        footer .f-logo { color: var(--white); }
+        footer .f-logo span { color: var(--accent); }
+
+        @media(max-width:768px){
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .page-hero { padding: 7rem 1.5rem 3rem; }
+            .content-wrap { padding: 3rem 1.5rem; }
+            .three-col { grid-template-columns: 1fr; }
+            .flow-node { min-width: unset; }
+            footer { flex-direction: column; gap: 1rem; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="nav-logo">Micro<span>Node</span></a>
+        <ul class="nav-links">
+            <li><a href="arquitectura.html">Arquitectura</a></li>
+            <li><a href="red.html" class="active">Red</a></li>
+            <li><a href="componentes.html">Componentes</a></li>
+            <li><a href="ventajas.html">Ventajas</a></li>
+        </ul>
+    </nav>
+
+    <div class="page-hero">
+        <div class="page-hero-bg"></div>
+        <div class="page-hero-inner">
+            <div class="breadcrumb"><a href="index.html">MicroNode</a> / Red</div>
+            <div class="page-num-tag">02 — La Red</div>
+            <h1 class="page-title">Estructura<br>de Red</h1>
+            <p class="page-intro">Cada petición de internet pasa por capas de seguridad antes de llegar a los servicios internos. Nginx, AdGuard y WireGuard forman un perímetro robusto.</p>
+        </div>
+    </div>
+
+    <div class="content-wrap">
+
+        <!-- FLOW DIAGRAM -->
+        <div class="flow-wrap">
+            <div class="flow-header">
+                <div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div>
+                <span class="flow-title">red — flujo de tráfico entrante</span>
+            </div>
+            <div class="flow-body">
+                <div class="flow-diagram">
+                    <div class="flow-node origin">
+                        <span class="flow-icon">🌐</span>
+                        <div class="flow-node-info">
+                            <div class="flow-node-name">Internet / Cliente</div>
+                            <div class="flow-node-desc">Petición HTTP/HTTPS desde cualquier navegador</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-label">Puerto 443</div>
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    <div class="flow-node">
+                        <span class="flow-icon">🛡️</span>
+                        <div class="flow-node-info">
+                            <div class="flow-node-name">AdGuard Home / Pi-hole</div>
+                            <div class="flow-node-desc">Filtrado DNS — bloquea dominios maliciosos y trackers</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-label">DNS limpio</div>
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    <div class="flow-node">
+                        <span class="flow-icon">🔀</span>
+                        <div class="flow-node-info">
+                            <div class="flow-node-name">Nginx — Proxy Inverso</div>
+                            <div class="flow-node-desc">Termina TLS, enruta por dominio/path a cada servicio</div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">
+                        <div class="arrow-line"></div>
+                        <div class="arrow-label">HTTP interno</div>
+                        <div class="arrow-line"></div>
+                        <div class="arrow-head"></div>
+                    </div>
+                    <div class="flow-node">
+                        <span class="flow-icon">📦</span>
+                        <div class="flow-node-info">
+                            <div class="flow-node-name">Servicios Internos</div>
+                            <div class="flow-node-desc">Nextcloud · Web · Odoo · MariaDB · etc.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3 SERVICE CARDS -->
+        <div class="three-col">
+            <div class="service-card">
+                <div class="service-badge">Proxy Inverso</div>
+                <h3>Nginx</h3>
+                <p>La puerta de entrada pública. Recibe todo el tráfico HTTPS, gestiona certificados SSL/TLS automáticos (Let's Encrypt) y reenvía las peticiones al servicio correcto basándose en el subdominio.</p>
+                <div class="service-detail">
+                    <strong>puerto público:</strong> 80, 443<br>
+                    <strong>ssl:</strong> Let's Encrypt / Certbot<br>
+                    <strong>backends:</strong> upstream interno<br>
+                    <strong>headers:</strong> X-Forwarded-For, HSTS
+                </div>
+            </div>
+            <div class="service-card">
+                <div class="service-badge">Filtrado DNS</div>
+                <h3>AdGuard Home</h3>
+                <p>Actúa como servidor DNS de la red local. Bloquea publicidad, trackers y dominios maliciosos a nivel de red, sin instalar nada en los dispositivos. Protege a todos los equipos de la oficina de forma transparente.</p>
+                <div class="service-detail">
+                    <strong>puerto dns:</strong> 53 (UDP/TCP)<br>
+                    <strong>ui web:</strong> :3000<br>
+                    <strong>listas:</strong> EasyList, Steven Black<br>
+                    <strong>upstream:</strong> Cloudflare / DoH
+                </div>
+            </div>
+            <div class="service-card">
+                <div class="service-badge">Acceso Remoto</div>
+                <h3>WireGuard VPN</h3>
+                <p>Permite el acceso seguro al servidor desde cualquier ubicación sin abrir puertos peligrosos. El equipo técnico se conecta como si estuviera en la red local, con cifrado de última generación.</p>
+                <div class="service-detail">
+                    <strong>puerto:</strong> 51820 (UDP)<br>
+                    <strong>cifrado:</strong> ChaCha20-Poly1305<br>
+                    <strong>latencia:</strong> mínima (kernel space)<br>
+                    <strong>peers:</strong> configuración por clave
+                </div>
+            </div>
+        </div>
+
+        <!-- EXTRA DETAIL -->
+        <div style="margin-top: 3rem;">
+            <p class="section-label">// Por qué este diseño de red</p>
+            <h2 class="section-title-sm">Seguridad en capas, no en un único punto</h2>
+            <p class="prose">La arquitectura de red de MicroNode sigue el principio de "defensa en profundidad". Ningún servicio está expuesto directamente a internet: Nginx es el único punto de entrada público, y sólo acepta tráfico cifrado por TLS. Detrás de él, los servicios se comunican en una red interna de Proxmox sin interfaces públicas.</p>
+            <p class="prose">Para el mantenimiento remoto, WireGuard evita la necesidad de abrir el puerto SSH del servidor al mundo. El administrador se conecta a la VPN y a partir de ahí tiene acceso completo a la interfaz de Proxmox y a todos los contenedores, exactamente igual que si estuviera en la oficina.</p>
+        </div>
+
+        <div class="next-page">
+            <div>
+                <div class="next-page-hint">→ Siguiente sección</div>
+                <a href="componentes.html" class="next-page-link">Componentes Clave →</a>
+            </div>
+            <a href="index.html" style="color: rgba(245,243,239,0.3); font-family: 'Space Mono', monospace; font-size: 0.75rem; text-decoration: none;">↩ Volver al inicio</a>
+        </div>
+    </div>
+
+    <footer>
+        <span class="f-logo">Micro<span>Node</span></span>
+        <span>© 2024 MicroNode · Infraestructura Proxmox para PYMEs</span>
+    </footer>
+</body>
+</html>
